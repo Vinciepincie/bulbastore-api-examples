@@ -35,7 +35,7 @@ export class PriceBandBot {
     const { cancel, place } = decide(this.config, state)
 
     if (!cancel.length && !place.length) {
-      this.log(`Holding ${state.itemsTotal}, ${state.orders.length} open order(s), nothing to do`)
+      this.log(`Holding ${state.itemsTotal} items, ${state.diamondsAvailable} free diamonds, ${state.orders.length} open order(s), nothing to do`)
       return
     }
     for (const order of cancel) await this.cancel(order)

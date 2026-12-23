@@ -40,7 +40,7 @@ export class BulbaApi {
     return json
   }
 
-  /** The active listing with this name, e.g. "emerald" or "diamond_pickaxe:maxsilk". */
+  /** The active listing with this name, e.g. "emerald_block" or "diamond_pickaxe:maxsilk". */
   async findListing(name) {
     const { data } = await this.request('GET', '/listings')
     const wanted = name.toLowerCase()

@@ -55,7 +55,7 @@ This cancels every limit order of `ITEM` in the bot's bank.
 | `BULBA_API_KEY` | Your key. Can stay empty in a dry run |
 | `BULBA_USERNAME` | Your Minecraft name |
 | `BULBA_BANK` | The bank only this bot uses |
-| `ITEM` | Listing name, for example `emerald` |
+| `ITEM` | Listing name, for example `emerald_block` |
 | `BUY_BELOW` | The most you pay per item, fee included |
 | `SELL_ABOVE` | The least you receive per item, fee included |
 | `MAX_POSITION` | The most items to hold at once |
