@@ -77,7 +77,7 @@ with `BUY_BELOW=0.50` and `SELL_ABOVE=0.60` it buys at 0.48 and sells at 0.625.
 
 If an answer gets lost, the bot sends the same order again with the same
 `clientOrderId`. The store then returns the first order instead of placing a
-second one.
+second one. Until that is clear, it places nothing new.
 
 | File | What it does |
 |------|--------------|
@@ -91,6 +91,8 @@ Run the tests with `npm test`.
 
 ## Before you use real diamonds
 
+- Run one copy per bank. Two copies do not see each other's new orders in time
+  and could together pass `MAX_POSITION`.
 - The bot does not know what an item is worth. If the price drops below
   `BUY_BELOW` and stays there, you are left holding up to `MAX_POSITION` items.
 - Anyone with the key can trade for you, so keep it private and never commit

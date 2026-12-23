@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { ApiError } from './api.js'
 import { decide } from './strategy.js'
 
+/** With these errors the order may still have been placed. */
+const UNCLEAR = ['internal_error', 'system_busy']
+
 export class PriceBandBot {
   constructor(config, api, log = console.log) {
     this.config = config
@@ -16,20 +19,25 @@ export class PriceBandBot {
 
   async start() {
     this.listing = await this.api.findListing(this.config.item)
+    this.bankId = (await this.api.getBank(this.config.bank, this.listing.variantId)).id
     this.log(`Trading ${this.listing.listingName} (listing ${this.listing.id})${this.config.dryRun ? ' as a DRY RUN' : ''}`)
   }
 
   async readState() {
+    // Orders first, then the bank. The other way around, a buy that fills in between would
+    // show up in neither, and the bot would buy again and pass MAX_POSITION.
+    const orders = await this.api.getOpenOrders(this.listing.id, this.bankId)
     const bank = await this.api.getBank(this.config.bank, this.listing.variantId)
-    const orders = await this.api.getOpenOrders(this.listing.id, bank.id)
     return { ...bank, orders }
   }
 
   /** One round: settle what is unclear, look at the bank, act. */
   async tick() {
-    for (const entry of [...this.unconfirmed]) await this.send(entry)
-    // Still unclear. Placing more now could buy twice, so wait for the next round.
-    if (this.unconfirmed.length) return
+    if (this.unconfirmed.length) {
+      for (const entry of [...this.unconfirmed]) await this.send(entry)
+      // Decide nothing new in this round: an order may still be unclear, or too new to be read back.
+      return
+    }
 
     const state = await this.readState()
     const { cancel, place } = decide(this.config, state)
@@ -80,6 +88,10 @@ export class PriceBandBot {
       return
     }
 
+    if (UNCLEAR.includes(result.errorCode)) {
+      this.log(`No clear answer for ${label}: ${result.error}. Trying again next round.`)
+      return
+    }
     this.settle(entry)
     if (result.success) {
       const filled = result.filledAmount ?? 0

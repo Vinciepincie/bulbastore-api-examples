@@ -23,6 +23,7 @@ function fakeStore(answers = []) {
       const answer = answers.shift() ?? 'ok'
       if (answer === 'ok' || answer === 'lost answer') orders.set(order.clientOrderId, order)
       if (answer === 'ok') return { success: true, limitOrderId: 1 }
+      if (answer === 'internal error') return { success: false, error: 'Internal error', errorCode: 'internal_error' }
       if (answer === 'lost answer') throw new Error('timeout')
       throw answer
     },
@@ -57,6 +58,37 @@ test('a rate limit keeps the order for later and passes on how long to wait', as
   const bot = await botFor(store)
   await assert.rejects(bot.tick(), (error) => error.retryAfter === 40)
   await bot.tick()
+  assert.equal(store.sent[0].clientOrderId, store.sent[1].clientOrderId)
+})
+
+test('a buy that fills while the bot is looking does not lead to a second one', async () => {
+  const store = fakeStore()
+  const bot = await botFor(store)
+  await bot.tick()
+
+  // The order fills right after the first of the two reads.
+  let filled = false
+  const { getBank, getOpenOrders } = store
+  store.getBank = async () => {
+    const bank = filled ? { ...(await getBank()), itemsTotal: 64 } : await getBank()
+    filled = true
+    return bank
+  }
+  store.getOpenOrders = async () => {
+    const orders = filled ? [] : await getOpenOrders()
+    filled = true
+    return orders
+  }
+  await bot.tick()
+  assert.equal(store.sent.length, 1)
+})
+
+test('an unclear error inside the answer is retried with the same id', async () => {
+  const store = fakeStore(['internal error'])
+  const bot = await botFor(store)
+  await bot.tick()
+  await bot.tick()
+  assert.equal(store.sent.length, 2)
   assert.equal(store.sent[0].clientOrderId, store.sent[1].clientOrderId)
 })
 
