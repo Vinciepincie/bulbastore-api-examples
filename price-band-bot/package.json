@@ -1,0 +1,13 @@
+{
+  "name": "bulbastore-price-band-bot",
+  "version": "1.0.0",
+  "description": "Example BulbaStore trading bot: buys an item below one price and sells it above another",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "cancel-all": "node --env-file=.env src/index.js cancel-all",
+    "test": "node --test"
+  }
+}
