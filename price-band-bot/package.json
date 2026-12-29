@@ -2,6 +2,7 @@
   "name": "bulbastore-price-band-bot",
   "version": "1.0.0",
   "description": "Example BulbaStore trading bot: buys an item below one price and sells it above another",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20.6" },

@@ -13,3 +13,6 @@ New to the API? Read the
 [quick start](https://webstore.bulbastore.uk/docs/quickstart) first. Every
 endpoint is in the [full reference](https://webstore.bulbastore.uk/docs/api).
 You make your own key on [My bots](https://webstore.bulbastore.uk/bots).
+
+Free to use and change under the [MIT license](LICENSE). BulbaStore is a
+player-run store on CoreJourney. It is not part of CoreJourney or Mojang.
